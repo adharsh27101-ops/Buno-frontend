@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buno (Live) — Demand Forecast & Income Guarantee for Weavers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #2B3A67; --indigo-deep: #1B2645; --madder: #9E2B25;
+    --turmeric: #D4A017; --cotton: #EDE6D6; --cotton-light: #F6F2E9;
+    --charcoal: #2A2622; --thread: #C9BFA8; --good: #3E6B4F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cotton-light); color: var(--charcoal); font-family: 'IBM Plex Sans', sans-serif; line-height: 1.5; }
+  .warp { position: fixed; top: 0; left: 0; width: 100%; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--indigo) 0 3px, var(--madder) 3px 6px, var(--turmeric) 6px 9px, transparent 9px 14px); z-index: 10; }
+  header { background: var(--indigo-deep); color: var(--cotton-light); padding: 56px 24px 44px; text-align: center; position: relative; overflow: hidden; }
+  .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--turmeric); margin-bottom: 14px; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(32px, 5vw, 52px); letter-spacing: -0.01em; }
+  .tagline { max-width: 620px; margin: 16px auto 0; font-size: 16px; color: #C9BFA8; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 24px 100px; }
+  section { margin-bottom: 56px; }
+  .section-label { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--madder); display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .section-label::before { content: ""; width: 18px; height: 2px; background: var(--madder); }
+  h2 { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; margin-bottom: 10px; }
+  .desc { color: #55503f; font-size: 14.5px; max-width: 640px; margin-bottom: 24px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  select, button, input { font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; padding: 10px 16px; border-radius: 6px; border: 1.5px solid var(--indigo); background: white; color: var(--indigo-deep); cursor: pointer; }
+  button.primary { background: var(--indigo); color: white; font-weight: 600; }
+  button.primary:hover { background: var(--indigo-deep); }
+  .card { background: white; border: 1px solid var(--thread); border-radius: 10px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #7a7460; padding: 14px 16px; border-bottom: 2px solid var(--cotton); background: var(--cotton-light); }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--cotton); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr.top-pick { background: #FBF6E9; }
+  .rank { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--indigo); color: white; font-size: 12px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  tr.top-pick .rank { background: var(--madder); }
+  .bar-track { width: 100%; height: 8px; background: var(--cotton); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--turmeric); border-radius: 4px; transition: width 0.4s ease; }
+  .bar-fill.strong { background: var(--madder); }
+  .score-num { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--indigo-deep); font-weight: 500; }
+  .pool-input { width: 70px; padding: 6px 8px; border: 1.5px solid var(--thread); border-radius: 5px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  .status-pill { display: inline-block; padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+  .status-pill.met { background: #E4EEE7; color: var(--good); }
+  .status-pill.pending { background: #F5E9D6; color: #8A6414; }
+  .note { background: #FBF6E9; border-left: 3px solid var(--turmeric); padding: 14px 16px; font-size: 13.5px; color: #5e5638; border-radius: 0 6px 6px 0; margin-top: 18px; }
+  .banner { padding: 14px 18px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; display: none; }
+  .banner.offline { background: #FBEAE8; border: 1px solid var(--madder); color: var(--madder); display: block; }
+  .banner.online { background: #E4EEE7; border: 1px solid var(--good); color: var(--good); display: block; }
+  code { background: var(--cotton); padding: 2px 6px; border-radius: 4px; font-family: 'IBM Plex Mono', monospace; }
+  footer { text-align: center; padding: 30px 24px; color: #8b8570; font-size: 13px; border-top: 1px solid var(--thread); }
+</style>
+</head>
+<body>
+<div class="warp"></div>
+
+<header>
+  <div class="eyebrow">Handloom Hackathon 2026 · Theme 4.2 · Live API version</div>
+  <h1>Buno</h1>
+  <p class="tagline">Same forecast + pre-order pool mechanism — now pulling from a real SQLite database and live external APIs via the FastAPI backend.</p>
+</header>
+
+<main>
+
+  <div id="statusBanner" class="banner"></div>
+
+  <section>
+    <div class="section-label">01 — Live Forecast Engine</div>
+    <h2>What should be woven this month</h2>
+    <p class="desc">Calls <code>GET /forecast?month=</code> on your running backend — which blends live Google Trends data, live historical weather, and your seeded sales/export data in real time.</p>
+
+    <div class="controls">
+      <select id="monthSelect"></select>
+      <button class="primary" id="refreshBtn">Refresh forecast</button>
+      <span id="festivalNote" style="font-size:13px; color:#7a7460;"></span>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;"></th>
+            <th>Product</th>
+            <th>Seasonal</th>
+            <th>Trend (live)</th>
+            <th>Previous sales</th>
+            <th>Export demand</th>
+            <th>Weather (live)</th>
+            <th style="width:110px;">Score</th>
+          </tr>
+        </thead>
+        <tbody id="forecastBody"><tr><td colspan="8" style="padding:24px; text-align:center; color:#8b8570;">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">02 — Pre-Order Pool (writes to your database)</div>
+    <h2>Commit a pre-order</h2>
+    <p class="desc">This actually writes a row into <code>pool_commitments</code> in your <code>buno.db</code> file via <code>POST /pool/commit</code>.</p>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Forecasted demand (est. units)</th>
+            <th>Committed so far</th>
+            <th>Add commitment</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="poolBody"></tbody>
+      </table>
+    </div>
+    <div class="note">Guaranteed minimum is treated as reached at 60% of forecasted units — consistent with the offline prototype's logic, now backed by a real database write.</div>
+  </section>
+
+</main>
+
+<footer>Buno (Live) — connects to <code>buno-backend.onrender.com</code> · Handloom Hackathon 2026</footer>
+
+<script>
+const API = "https://buno-backend.onrender.com";
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+let currentMonth = 10;
+let productList = []; // {id, name}
+
+const unitPrice = {
+  "Cotton Saree": 1400, "Silk Saree": 4200, "Stole / Dupatta": 850,
+  "Bedspread": 1800, "Cotton Shirt Fabric": 650
+};
+
+function setBanner(state, msg) {
+  const el = document.getElementById('statusBanner');
+  el.className = 'banner ' + state;
+  el.textContent = msg;
+}
+
+function renderMonthSelect() {
+  const sel = document.getElementById('monthSelect');
+  sel.innerHTML = months.map((m,i) => `<option value="${i+1}" ${i+1===currentMonth?'selected':''}>${m}</option>`).join('');
+  sel.addEventListener('change', e => { currentMonth = parseInt(e.target.value); loadAll(); });
+  document.getElementById('refreshBtn').addEventListener('click', loadAll);
+}
+
+async function fetchProducts() {
+  const res = await fetch(`${API}/products`);
+  productList = await res.json();
+}
+
+async function loadForecast() {
+  const res = await fetch(`${API}/forecast?month=${currentMonth}`);
+  if (!res.ok) throw new Error('forecast fetch failed');
+  const data = await res.json();
+
+  document.getElementById('festivalNote').textContent =
+    data.festival_events.length ? `Events this month: ${data.festival_events.join(', ')}` : 'No major festivals this month';
+
+  const ranked = data.ranking; // already sorted by score desc
+  const body = document.getElementById('forecastBody');
+  body.innerHTML = ranked.map((r, i) => `
+    <tr class="${i < 3 ? 'top-pick' : ''}">
+      <td><span class="rank">${i+1}</span></td>
+      <td><strong>${r.product}</strong></td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${r.seasonal}%"></div></div></td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${r.trend}%; background: var(--indigo);"></div></div></td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${r.previous_sales}%; background: var(--good);"></div></div></td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${r.export_demand}%; background:#8A6414;"></div></div></td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${r.weather_fit}%; background:#3E5C76;"></div></div></td>
+      <td><span class="score-num">${r.score}/100</span></td>
+    </tr>
+  `).join('');
+
+  return ranked;
+}
+
+async function loadPool(ranked) {
+  const res = await fetch(`${API}/pool?month=${currentMonth}`);
+  const committed = await res.json(); // [{product, committed_units}]
+  const committedMap = {};
+  committed.forEach(c => committedMap[c.product] = c.committed_units);
+
+  const body = document.getElementById('poolBody');
+  body.innerHTML = ranked.map(r => {
+    const forecastUnits = Math.round(r.score * 4);
+    const committedUnits = committedMap[r.product] || 0;
+    const pct = Math.min(100, Math.round((committedUnits / forecastUnits) * 100));
+    const met = pct >= 60;
+    const product = productList.find(p => p.name === r.product);
+    return `
+    <tr>
+      <td><strong>${r.product}</strong></td>
+      <td class="score-num">${forecastUnits}</td>
+      <td>
+        <div class="bar-track" style="margin-bottom:4px;"><div class="bar-fill ${met?'strong':''}" style="width:${pct}%"></div></div>
+        <span style="font-size:11px; color:#7a7460;">${committedUnits} units (${pct}%)</span>
+      </td>
+      <td>
+        <input type="number" class="pool-input" min="1" value="10" data-product-id="${product ? product.id : ''}">
+        <button data-commit="${product ? product.id : ''}">Commit</button>
+      </td>
+      <td><span class="status-pill ${met?'met':'pending'}">${met ? 'Guaranteed ✓' : 'Building'}</span></td>
+    </tr>`;
+  }).join('');
+
+  body.querySelectorAll('[data-commit]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const pid = e.target.dataset.commit;
+      const input = body.querySelector(`.pool-input[data-product-id="${pid}"]`);
+      const units = parseInt(input.value) || 0;
+      if (!pid || units <= 0) return;
+      await fetch(`${API}/pool/commit`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ product_id: parseInt(pid), month: currentMonth, committed_units: units, buyer_name: 'Demo Buyer' })
+      });
+      const ranked = await loadForecast();
+      loadPool(ranked);
+    });
+  });
+}
+
+async function loadAll() {
+  try {
+    const ranked = await loadForecast();
+    await loadPool(ranked);
+    setBanner('online', `Connected to ${API} — live data loaded successfully.`);
+  } catch (err) {
+    setBanner('offline', `Can't reach the backend at ${API} yet. On the free tier it can take 30-50 seconds to wake up after inactivity — click Refresh again in a moment.`);
+    console.error(err);
+  }
+}
+
+(async function init() {
+  renderMonthSelect();
+  try {
+    await fetchProducts();
+  } catch (e) { /* handled by loadAll's error state */ }
+  loadAll();
+})();
+</script>
+</body>
+</html>
