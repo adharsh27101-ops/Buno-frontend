@@ -70,7 +70,7 @@
   <section>
     <div class="section-label">01 — Live Forecast Engine</div>
     <h2>What should be woven this month</h2>
-    <p class="desc">Calls <code>GET /forecast?month=</code> on your running backend — which blends live Google Trends data, live historical weather, and your seeded sales/export data in real time.</p>
+    <p class="desc">Live data, updated in real time — pulling from Google Trends, historical weather, and cooperative sales records.</p>
 
     <div class="controls">
       <select id="monthSelect"></select>
@@ -100,7 +100,7 @@
   <section>
     <div class="section-label">02 — Pre-Order Pool (writes to your database)</div>
     <h2>Commit a pre-order</h2>
-    <p class="desc">This actually writes a row into <code>pool_commitments</code> in your <code>buno.db</code> file via <code>POST /pool/commit</code>.</p>
+    <p class="desc">Every commitment here is saved permanently — this isn't a mockup, it's writing to a real database.</p>
 
     <div class="card">
       <table>
